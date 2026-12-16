@@ -89,7 +89,8 @@ export async function build(root = project, { check = false, edgeone = false } =
   root = await realpath(root)
   const config = JSON.parse(await readFile(join(root, 'site.config.json'), 'utf8'))
   const sourceBase = siteBase(config.url)
-  const base = edgeone ? siteBase(config.edgeoneUrl) : sourceBase
+  const officialBase = siteBase(config.officialUrl)
+  const base = edgeone ? officialBase : sourceBase
   const url = path => new URL(path, base).href
   const docs = join(root, 'docs')
   const destination = edgeone ? join(root, 'dist') : docs
@@ -107,7 +108,7 @@ export async function build(root = project, { check = false, edgeone = false } =
     const values = {
       BASE: filename === 'index.html' ? './' : escapeHtml(base.pathname),
       CANONICAL: escapeHtml(canonical),
-      SITE_URL: escapeHtml(base.href),
+      COPY_URL: escapeHtml(officialBase.href),
       DESCRIPTION: escapeHtml(summary),
       HEAD_EXTRA: fallback ? '<meta name="robots" content="noindex">' :
         (course ? `<link rel="alternate" type="text/plain" title="课程正文" href="${text}">` : ''),

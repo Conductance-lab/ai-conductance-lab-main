@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { build } from './build.mjs'
 
 const base = 'https://example.org/project/'
-const edgeoneUrl = 'https://ai.example.org/'
+const officialUrl = 'https://ai.example.org/'
 const course = [
   '# 数字电路入门',
   '系列：电子基础',
@@ -24,7 +24,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(join(root, 'src'))
   await copyFile(new URL('../src/index.html', import.meta.url), join(root, 'src/index.html'))
-  await writeFile(join(root, 'site.config.json'), JSON.stringify({ url: base, edgeoneUrl }))
+  await writeFile(join(root, 'site.config.json'), JSON.stringify({ url: base, officialUrl }))
   return root
 }
 
@@ -35,7 +35,7 @@ test('creates empty indices and a discovery page even for an unknown path', asyn
   const fallback = await readFile(join(root, 'docs/404.html'), 'utf8')
   assert.match(fallback, /<base href="\/project\/">/)
   assert.match(fallback, /href="\.\/llms\.txt"/)
-  assert.match(fallback, /data-site-url="https:\/\/example\.org\/project\/"/)
+  assert.ok(fallback.includes(`data-site-url="${officialUrl}"`))
   assert.match(await readFile(join(root, 'docs/kb/index.txt'), 'utf8'), /没有已发布的课程/)
 })
 
@@ -70,7 +70,7 @@ test('rejects retired material and a broken index link before publishing', async
   await assert.rejects(build(root), /正确的目录链接/)
 })
 
-test('builds EdgeOne root routes and host-specific links without changing GitHub Pages', async t => {
+test('both hosts copy the official URL and use their own catalog and course links', async t => {
   const root = await fixture(t)
   const folder = join(root, 'docs/kb/electronics')
   await mkdir(folder, { recursive: true })
@@ -81,28 +81,35 @@ test('builds EdgeOne root routes and host-specific links without changing GitHub
 
   assert.deepEqual(await build(root, { edgeone: true }), { series: 1, courses: 1 })
   const dist = file => readFile(join(root, 'dist', file), 'utf8')
+  const github = file => readFile(join(root, 'docs', file), 'utf8')
   for (const [file, requestPath] of [
     ['index.html', ''],
     ['404.html', 'missing/nested/page/'],
     ['kb/index.html', 'kb/'],
     ['kb/electronics/digital-logic/index.html', 'kb/electronics/digital-logic/'],
   ]) {
-    const html = await dist(file)
-    const pageBase = /<base href="([^"]+)">/.exec(html)[1]
-    const requestUrl = new URL(requestPath, edgeoneUrl)
-    for (const resource of ['signal.css', 'favicon.png', 'llms.txt', 'kb/index.txt']) {
-      assert.ok(html.includes(`href="./${resource}"`))
-      assert.equal(new URL(resource, new URL(pageBase, requestUrl)).href, edgeoneUrl + resource)
+    for (const [read, site] of [[github, base], [dist, officialUrl]]) {
+      const html = await read(file)
+      const pageBase = /<base href="([^"]+)">/.exec(html)[1]
+      const requestUrl = new URL(requestPath, site)
+      for (const resource of ['signal.css', 'favicon.png', 'llms.txt', 'kb/index.txt']) {
+        assert.ok(html.includes(`href="./${resource}"`))
+        assert.equal(new URL(resource, new URL(pageBase, requestUrl)).href, site + resource)
+      }
+      assert.ok(html.includes(`data-site-url="${officialUrl}"`))
     }
-    assert.ok(html.includes(`data-site-url="${edgeoneUrl}"`))
   }
   const textPath = 'kb/electronics/digital-logic.txt'
-  assert.equal(await dist(textPath), course.replace(base, edgeoneUrl))
+  for (const [read, site] of [[github, base], [dist, officialUrl]]) {
+    assert.ok((await read('llms.txt')).includes(`${site}kb/index.txt`))
+    assert.ok((await read('kb/index.txt')).includes(site + textPath))
+    assert.ok((await read('sitemap.xml')).includes(site + textPath))
+    const catalog = JSON.parse(await read('kb/index.json'))
+    const lessonUrl = catalog.series[0].courses[0].text
+    assert.equal(lessonUrl, site + textPath)
+    assert.equal(await read(lessonUrl.slice(site.length)), course.replace(base, site))
+  }
   assert.equal(await dist('signal.css'), 'body {}')
-  assert.ok((await dist('llms.txt')).includes(`${edgeoneUrl}kb/index.txt`))
-  assert.ok((await dist('sitemap.xml')).includes(edgeoneUrl + textPath))
-  const catalog = JSON.parse(await dist('kb/index.json'))
-  assert.equal(catalog.series[0].courses[0].text, edgeoneUrl + textPath)
   assert.equal(await readFile(lesson, 'utf8'), course)
   assert.deepEqual(await build(root, { check: true }), { series: 1, courses: 1 })
 
