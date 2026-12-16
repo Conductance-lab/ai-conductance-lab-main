@@ -1,0 +1,14 @@
+{
+  "name": "ai-conductance-lab-main",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:edgeone": "node tools/build.mjs --edgeone",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test"
+  }
+}

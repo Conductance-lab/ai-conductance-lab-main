@@ -22,6 +22,12 @@ node --test
 
 网页模板是 [src/index.html](src/index.html)，前端资源在 `docs/`。本地可直接打开 [docs/index.html](docs/index.html)。GitHub Pages 的发布基址在 [site.config.json](site.config.json)。更换域名时要更新基址和课件末尾的目录链接，再统一构建。首页的品牌字样保留 `ai.conductance-lab.xyz`，点击复制的是当前配置的有效发布地址。
 
+## EdgeOne Pages
+
+部署源使用本仓库的 `main` 分支，根目录选仓库根目录，不选 `docs`。仓库根目录的 [edgeone.json](edgeone.json) 指定安装命令 `npm ci`、构建命令 `npm run build:edgeone`、输出目录 `./dist`。项目没有第三方依赖，不需要环境变量。
+
+EdgeOne 构建读取 [site.config.json](site.config.json) 的 `edgeoneUrl`，生成适用于 `ai.conductance-lab.xyz` 的首页、404 页和资料索引；不会改写 `docs/` 或改变 GitHub Pages。课程源文件末尾仍使用 `url` 指定的 GitHub Pages 目录地址，EdgeOne 产物中的末尾链接会自动改为同域目录地址。要切换正式流量，先确认 EdgeOne 的新部署可以访问，再核对自定义域名是否已指向该项目。
+
 [home]: https://conductance-lab.github.io/ai-conductance-lab-main/
 [llms]: https://conductance-lab.github.io/ai-conductance-lab-main/llms.txt
 [catalog]: https://conductance-lab.github.io/ai-conductance-lab-main/kb/index.txt

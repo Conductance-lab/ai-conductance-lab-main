@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile, unlink } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, realpath, rm, writeFile, unlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -64,7 +64,7 @@ async function scanCourses(kb, indexUrl) {
       if (group === '一点就会') throw new Error(`${file} 属于已停更的系列，不进入新目录。`)
       if (seriesName && seriesName !== group) throw new Error(`${file} 的系列名和同目录其他课程不一致。`)
       seriesName = group
-      courses.push({ id, title })
+      courses.push({ id, title, source: text })
     }
     if (courses.length) {
       const titles = new Set(courses.map(course => course.title))
@@ -75,18 +75,28 @@ async function scanCourses(kb, indexUrl) {
   return { collection, generated }
 }
 
-export async function build(root = project, { check = false } = {}) {
-  const config = JSON.parse(await readFile(join(root, 'site.config.json'), 'utf8'))
-  const base = new URL(config.url)
-  if (base.protocol !== 'https:' || base.href !== config.url || !base.pathname.endsWith('/') ||
+function siteBase(value) {
+  const base = new URL(value)
+  if (base.protocol !== 'https:' || base.href !== value || !base.pathname.endsWith('/') ||
       base.search || base.hash || base.username || base.password) {
     throw new Error('site.config.json 应配置以 / 结尾的 HTTPS 站点地址。')
   }
+  return base
+}
+
+export async function build(root = project, { check = false, edgeone = false } = {}) {
+  if (check && edgeone) throw new Error('--check cannot be combined with --edgeone')
+  root = await realpath(root)
+  const config = JSON.parse(await readFile(join(root, 'site.config.json'), 'utf8'))
+  const sourceBase = siteBase(config.url)
+  const base = edgeone ? siteBase(config.edgeoneUrl) : sourceBase
   const url = path => new URL(path, base).href
   const docs = join(root, 'docs')
+  const destination = edgeone ? join(root, 'dist') : docs
+  const sourceIndex = new URL('kb/index.txt', sourceBase).href
   const indexUrl = url('kb/index.txt')
   const template = await readFile(join(root, 'src/index.html'), 'utf8')
-  const { collection, generated } = await scanCourses(join(docs, 'kb'), indexUrl)
+  const { collection, generated } = await scanCourses(join(docs, 'kb'), sourceIndex)
   const output = new Map()
   const publicPages = []
 
@@ -121,11 +131,17 @@ export async function build(root = project, { check = false } = {}) {
     const path = `kb/${id}/`
     page(`${path}index.html`, path, `${description} 当前系列：${group.title}。`)
     textIndex.push(`## ${escapeText(group.title)}`, '')
-    const courses = group.courses.map(entry => {
-      const coursePath = `${path}${entry.id}/`
-      const course = { ...entry, page: url(coursePath), text: url(`${path}${entry.id}.txt`) }
-      page(`${coursePath}index.html`, coursePath, `${description} 当前课程：${entry.title}。`, course)
-      textIndex.push(`- [${escapeText(entry.title)}](${course.text})`)
+    const courses = group.courses.map(({ id, title, source }) => {
+      const coursePath = `${path}${id}/`
+      const textPath = `${path}${id}.txt`
+      const course = { id, title, page: url(coursePath), text: url(textPath) }
+      page(`${coursePath}index.html`, coursePath, `${description} 当前课程：${title}。`, course)
+      textIndex.push(`- [${escapeText(title)}](${course.text})`)
+      if (edgeone) {
+        // Keep the committed course unchanged; only its published footer is host-specific.
+        const footer = source.lastIndexOf(sourceIndex)
+        output.set(textPath, source.slice(0, footer) + indexUrl + source.slice(footer + sourceIndex.length))
+      }
       return course
     })
     series.push({ id, title: group.title, page: url(path), courses })
@@ -154,9 +170,15 @@ export async function build(root = project, { check = false } = {}) {
 
   const expected = new Set([...output.keys()].map(path => join(docs, path)))
   const stale = generated.filter(file => !expected.has(file))
+  if (edgeone) {
+    if (dirname(destination) !== root) throw new Error('Invalid EdgeOne output directory')
+    await rm(destination, { recursive: true, force: true })
+    const skip = new Set(stale)
+    await cp(docs, destination, { recursive: true, filter: path => !skip.has(path) })
+  }
   const changed = []
   for (const [path, value] of output) {
-    const file = join(docs, path)
+    const file = join(destination, path)
     const previous = await readFile(file, 'utf8').catch(error => {
       if (error.code !== 'ENOENT') throw error
     })
@@ -168,13 +190,16 @@ export async function build(root = project, { check = false } = {}) {
     }
   }
   if (check && (changed.length || stale.length)) throw new Error(`发布文件需要重建：${[...changed, ...stale].join(', ')}`)
-  if (!check) for (const file of stale) await unlink(file)
+  if (!check && !edgeone) for (const file of stale) await unlink(file)
   return { series: series.length, courses: series.reduce((sum, group) => sum + group.courses.length, 0) }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = await build(project, { check: process.argv.includes('--check') })
+    const result = await build(project, {
+      check: process.argv.includes('--check'),
+      edgeone: process.argv.includes('--edgeone'),
+    })
     console.log(`资料校验通过：${result.series} 个系列，${result.courses} 节课程。`)
   } catch (error) {
     console.error(error.message)
