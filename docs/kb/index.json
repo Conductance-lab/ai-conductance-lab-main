@@ -3,5 +3,43 @@
   "description": "电导实验室的公开教学资料库。课程为 UTF-8 纯文本，按系列收录；从知识库目录查找资料。",
   "home": "https://conductance-lab.github.io/ai-conductance-lab-main/",
   "index": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/index.txt",
-  "series": []
+  "series": [
+    {
+      "id": "mcu-basics",
+      "title": "AI高效速通 · 单片机基础",
+      "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/",
+      "courses": [
+        {
+          "id": "lesson-02",
+          "title": "第2节：模拟量、ADC、DAC 与 DMA",
+          "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-02/",
+          "text": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-02.txt"
+        },
+        {
+          "id": "lesson-03",
+          "title": "第3节：时钟、程序执行、定时中断与 PWM",
+          "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-03/",
+          "text": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-03.txt"
+        },
+        {
+          "id": "lesson-04",
+          "title": "第四节：UART、SPI、I²C、I²S 与 USB",
+          "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-04/",
+          "text": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-04.txt"
+        },
+        {
+          "id": "lesson-05",
+          "title": "第五节：最小系统板：原理图、PCB 与实物图",
+          "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-05/",
+          "text": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-05.txt"
+        },
+        {
+          "id": "power-ground-gpio",
+          "title": "第一节：供电、共地与 GPIO 输入输出",
+          "page": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/power-ground-gpio/",
+          "text": "https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/power-ground-gpio.txt"
+        }
+      ]
+    }
+  ]
 }

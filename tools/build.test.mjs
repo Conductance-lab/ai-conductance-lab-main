@@ -13,7 +13,8 @@ const course = [
   '',
   '认识常见的数字逻辑电平。',
   '',
-  `知识库目录：${base}kb/index.txt`,
+  `知识库目录（GitHub Pages）：${base}kb/index.txt`,
+  `知识库目录（电导实验室）：${officialUrl}kb/index.txt`,
   '',
 ].join('\n')
 
@@ -107,7 +108,7 @@ test('both hosts copy the official URL and use their own catalog and course link
     const catalog = JSON.parse(await read('kb/index.json'))
     const lessonUrl = catalog.series[0].courses[0].text
     assert.equal(lessonUrl, site + textPath)
-    assert.equal(await read(lessonUrl.slice(site.length)), course.replace(base, site))
+    assert.equal(await read(lessonUrl.slice(site.length)), course)
   }
   assert.equal(await dist('signal.css'), 'body {}')
   assert.equal(await readFile(lesson, 'utf8'), course)

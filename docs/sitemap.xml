@@ -2,6 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/</loc></url>
   <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-02/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-03/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-04/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-05/</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/power-ground-gpio/</loc></url>
   <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/llms.txt</loc></url>
   <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/index.txt</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-02.txt</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-03.txt</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-04.txt</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/lesson-05.txt</loc></url>
+  <url><loc>https://conductance-lab.github.io/ai-conductance-lab-main/kb/mcu-basics/power-ground-gpio.txt</loc></url>
 </urlset>

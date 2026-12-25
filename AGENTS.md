@@ -4,8 +4,12 @@
 - 每节课只维护 `docs/kb/<series-slug>/<lesson-slug>.txt` 这一份 UTF-8 纯文本。两个 slug 都使用小写英文字母、数字和连字符。中文系列名、课名写进文件，不写进网址。
 - 同一系列里的 `系列：` 值要一致。已发布的 slug 保持稳定；更新内容时编辑原文件，不另存一份，也不擅自重新排列旧路径。
 - 不新增「一点就会」课程，不把旧 AI Class 归档或占位课程加进新目录。
+- 配套视频的课文按最终口播推进，用成片时码定位讲点，对照最终提纲和画面补齐背景、对象、状态、数值、单位与适用条件。引用的知识库自有页面同时列 GitHub Pages 和自有域名，从 `site.config.json` 的 `url` 和 `officialUrl` 取地址。课文末尾按下方格式各列一次两个站点的目录，两个构建使用同一份课文。
+- 复述口播中的归纳和过渡时沿用原有逻辑与顺序。课文只展开最终口播、定稿提纲和实际画面支撑的内容，省去另加的总结、引申和练习。
+- 将口播稿按讲点用 `[]` 框在对应小点的正文中，每个括号块写在同一行。文首统一写「[] 内为口播稿。」开场放在开场，过渡句随对应讲点。时码仅用于核对，课文省略时码和逐段口播标签。
+- 课文末尾、目录字段之前保留「版权与来源声明」。引用或据此作答、制作、改编、转载时署名「知识来源：电导实验室」，附同一课文的双站网址。传递原文或衍生资料时原样附上声明。授权范围依正式许可填写。
 
-格式如下。目录网址以 [site.config.json](site.config.json) 的 `url` 加 `kb/index.txt` 为准。
+格式如下。两个目录网址分别以 [site.config.json](site.config.json) 的 `url` 和 `officialUrl` 加 `kb/index.txt` 为准。
 
 ```text
 # 课程标题
@@ -13,7 +17,8 @@
 
 在这里写完整、可独立阅读的正文。需要时标注来源与出处。
 
-知识库目录：https://conductance-lab.github.io/ai-conductance-lab-main/kb/index.txt
+知识库目录（GitHub Pages）：https://conductance-lab.github.io/ai-conductance-lab-main/kb/index.txt
+知识库目录（电导实验室）：https://ai.conductance-lab.xyz/kb/index.txt
 ```
 
 新增、更新或移除课程后，运行 `node tools/build.mjs`、`node tools/build.mjs --check`、`node --test`。不要手改生成的目录、`llms.txt`、`sitemap.xml`、`404.html` 或任何发布用 `index.html`。修改首页应编辑 `src/index.html`，再生成发布文件。

@@ -26,7 +26,7 @@ node --test
 
 部署源使用本仓库的 `main` 分支，根目录选仓库根目录，不选 `docs`。仓库根目录的 [edgeone.json](edgeone.json) 指定安装命令 `npm ci`、构建命令 `npm run build:edgeone`、输出目录 `./dist`。项目没有第三方依赖，不需要环境变量。
 
-EdgeOne 构建使用 `officialUrl` 作为发布基址，生成适用于 `ai.conductance-lab.xyz` 的首页、404 页和资料索引；不会改写 `docs/` 或改变 GitHub Pages。课程源文件末尾仍使用 `url` 指定的 GitHub Pages 目录地址，EdgeOne 产物中的末尾链接会自动改为同域目录地址。
+EdgeOne 构建使用 `officialUrl` 作为发布基址，生成适用于 `ai.conductance-lab.xyz` 的首页、404 页和资料索引。两个站点使用同一份课程正文，末尾各列一次 GitHub Pages 和自有域名的目录地址。
 
 [home]: https://conductance-lab.github.io/ai-conductance-lab-main/
 [llms]: https://conductance-lab.github.io/ai-conductance-lab-main/llms.txt

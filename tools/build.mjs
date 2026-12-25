@@ -19,7 +19,7 @@ function acceptSlug(value, file) {
   if (!slug.test(value) || reserved.test(value)) throw new Error(`无效路径 ${file}：使用小写字母、数字和连字符。`)
 }
 
-async function scanCourses(kb, indexUrl) {
+async function scanCourses(kb, directoryLinks) {
   const collection = new Map()
   const generated = []
   const entries = await readdir(kb, { withFileTypes: true }).catch(error => {
@@ -57,8 +57,8 @@ async function scanCourses(kb, indexUrl) {
       const lines = text.trimEnd().split(/\r?\n/)
       const title = /^# (\S.*)$/.exec(lines[0])?.[1].trim()
       const group = /^系列：(\S.*)$/.exec(lines[1])?.[1].trim()
-      if (!title || !group || !lines.slice(2, -1).some(line => line.trim()) ||
-          lines.at(-1) !== `知识库目录：${indexUrl}`) {
+      if (!title || !group || !lines.slice(2, -2).some(line => line.trim()) ||
+          directoryLinks.some((link, i) => lines.at(i - directoryLinks.length) !== link)) {
         throw new Error(`${file} 缺少标题、系列、正文或正确的目录链接。`)
       }
       if (group === '一点就会') throw new Error(`${file} 属于已停更的系列，不进入新目录。`)
@@ -94,10 +94,13 @@ export async function build(root = project, { check = false, edgeone = false } =
   const url = path => new URL(path, base).href
   const docs = join(root, 'docs')
   const destination = edgeone ? join(root, 'dist') : docs
-  const sourceIndex = new URL('kb/index.txt', sourceBase).href
+  const directoryLinks = [
+    `知识库目录（GitHub Pages）：${new URL('kb/index.txt', sourceBase).href}`,
+    `知识库目录（电导实验室）：${new URL('kb/index.txt', officialBase).href}`,
+  ]
   const indexUrl = url('kb/index.txt')
   const template = await readFile(join(root, 'src/index.html'), 'utf8')
-  const { collection, generated } = await scanCourses(join(docs, 'kb'), sourceIndex)
+  const { collection, generated } = await scanCourses(join(docs, 'kb'), directoryLinks)
   const output = new Map()
   const publicPages = []
 
@@ -138,11 +141,7 @@ export async function build(root = project, { check = false, edgeone = false } =
       const course = { id, title, page: url(coursePath), text: url(textPath) }
       page(`${coursePath}index.html`, coursePath, `${description} 当前课程：${title}。`, course)
       textIndex.push(`- [${escapeText(title)}](${course.text})`)
-      if (edgeone) {
-        // Keep the committed course unchanged; only its published footer is host-specific.
-        const footer = source.lastIndexOf(sourceIndex)
-        output.set(textPath, source.slice(0, footer) + indexUrl + source.slice(footer + sourceIndex.length))
-      }
+      if (edgeone) output.set(textPath, source)
       return course
     })
     series.push({ id, title: group.title, page: url(path), courses })
