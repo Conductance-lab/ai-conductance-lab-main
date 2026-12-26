@@ -37,7 +37,18 @@ test('creates empty indices and a discovery page even for an unknown path', asyn
   assert.match(fallback, /<base href="\/project\/">/)
   assert.match(fallback, /href="\.\/llms\.txt"/)
   assert.ok(fallback.includes(`data-site-url="${officialUrl}"`))
+  assert.ok(fallback.includes('class="ai-guide"'))
   assert.match(await readFile(join(root, 'docs/kb/index.txt'), 'utf8'), /没有已发布的课程/)
+  const home = await readFile(join(root, 'docs/index.html'), 'utf8')
+  assert.match(home, /<aside class="ai-guide"[^>]*>[\s\S]*给 AI：[\s\S]*href="\.\/llms\.txt"[\s\S]*<\/aside>/)
+  assert.ok(home.includes('本页不执行 AI'))
+  const llms = await readFile(join(root, 'docs/llms.txt'), 'utf8')
+  assert.match(llms, /## 给 AI 的使用说明/)
+  assert.match(llms, /当前没有已发布的课程/)
+  assert.match(llms, /如果无法访问链接、只能读取当前页/)
+  const robots = await readFile(join(root, 'docs/robots.txt'), 'utf8')
+  assert.match(robots, /User-agent: \*\nAllow: \//)
+  assert.ok(robots.includes(`Sitemap: ${base}sitemap.xml`))
 })
 
 test('indexes one text file, makes a discoverable course page, and removes stale generated pages', async t => {
@@ -50,8 +61,14 @@ test('indexes one text file, makes a discoverable course page, and removes stale
   const html = await readFile(join(folder, 'digital-logic/index.html'), 'utf8')
   const link = `${base}kb/electronics/digital-logic.txt`
   assert.ok(html.includes(link) && html.includes('数字电路入门'))
+  assert.match(html, /<aside class="ai-guide"[^>]*>[\s\S]*课程入口[\s\S]*课程原文（\.txt）[\s\S]*<\/aside>/)
   const catalog = JSON.parse(await readFile(join(root, 'docs/kb/index.json'), 'utf8'))
   assert.equal(catalog.series[0].courses[0].text, link)
+  const llms = await readFile(join(root, 'docs/llms.txt'), 'utf8')
+  assert.ok(llms.includes(`[教学资料总目录](${base}kb/index.txt)`))
+  assert.ok(llms.includes(`[机器可读课程目录](${base}kb/index.json)`))
+  assert.ok(llms.includes(`### 电子基础`))
+  assert.ok(llms.includes(`- [数字电路入门](${link})`))
   assert.equal(await readFile(lesson, 'utf8'), course)
 
   await unlink(lesson)
@@ -103,8 +120,15 @@ test('both hosts copy the official URL and use their own catalog and course link
   const textPath = 'kb/electronics/digital-logic.txt'
   for (const [read, site] of [[github, base], [dist, officialUrl]]) {
     assert.ok((await read('llms.txt')).includes(`${site}kb/index.txt`))
+    const llms = await read('llms.txt')
+    assert.ok(llms.includes(`${site}${textPath}`))
+    assert.ok(llms.includes('不要声称读过未取得的原文'))
     assert.ok((await read('kb/index.txt')).includes(site + textPath))
     assert.ok((await read('sitemap.xml')).includes(site + textPath))
+    const robots = await read('robots.txt')
+    assert.match(robots, /User-agent: \*\nAllow: \//)
+    assert.ok(robots.includes(`Sitemap: ${site}sitemap.xml`))
+    assert.ok((await read('kb/electronics/digital-logic/index.html')).includes(`${site}${textPath}`))
     const catalog = JSON.parse(await read('kb/index.json'))
     const lessonUrl = catalog.series[0].courses[0].text
     assert.equal(lessonUrl, site + textPath)

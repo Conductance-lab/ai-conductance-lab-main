@@ -1,9 +1,9 @@
 # 电导实验室·AI知识库
 
-电导实验室的公开教学资料库。普通网页统一显示知识库首页，首页只负责复制站点地址，不调用 AI，也不展示目录。AI 和其他读者可从任何 HTML 页中的静态链接找到 [AI 检索入口][llms] 和 [教学资料目录][catalog]，无需执行 JavaScript。目录与课程原文也可由人直接打开，站点不区分访客身份。
+电导实验室的公开教学资料库。普通网页统一显示知识库首页，方便复制站点地址；首页不调用 AI，也不展示目录。页面源代码中以视觉隐藏、可被文本抽取和屏幕阅读器读取的静态文字说明 AI 应该先读什么、如何查找课程以及无法访问时如何作答。AI 和其他读者可从任何 HTML 页中的静态链接找到 [AI 检索入口][llms] 和 [教学资料目录][catalog]，无需执行 JavaScript。目录与课程原文也可由人直接打开，站点不区分访客身份。
 
 - [GitHub Pages 首页][home]
-- [AI 检索入口][llms]：`llms.txt`
+- [AI 检索入口][llms]：`llms.txt`，包含使用步骤和当前课程的原文直链
 - [教学资料目录][catalog]：`kb/index.txt`，另有 [JSON 目录][json]
 
 新库从空目录开始。旧 AI Class 数据保留在原项目及 `conductance-lab-signal/archive/aiclass-center/`，不发布到这个仓库，也不进入新库目录。「一点就会」已停更。
@@ -18,7 +18,7 @@ node tools/build.mjs --check
 node --test
 ```
 
-使用 Node.js 20 或更高版本，无需安装项目依赖。构建更新两个总目录、课程 HTML 入口、404 回退页及站点地图。把课程文本与这些生成结果一起提交到 `main`，GitHub Pages 自动发布 `main:/docs`。日常更新不需要手动上传，也不需要添加 AI 密钥。
+使用 Node.js 20 或更高版本，无需安装项目依赖。构建更新两个总目录、课程 HTML 入口、`llms.txt`、`robots.txt`、404 回退页及站点地图。把课程文本与这些生成结果一起提交到 `main`，GitHub Pages 自动发布 `main:/docs`。日常更新不需要手动上传，也不需要添加 AI 密钥。
 
 网页模板是 [src/index.html](src/index.html)，前端资源在 `docs/`。本地可直接打开 [docs/index.html](docs/index.html)。两个站点的首页都复制 [site.config.json](site.config.json) 的 `officialUrl`，即 `https://ai.conductance-lab.xyz/`。GitHub Pages 仍从 `url` 读取自己的发布基址。
 

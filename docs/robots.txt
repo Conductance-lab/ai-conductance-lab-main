@@ -1,0 +1,4 @@
+# 电导实验室·AI知识库：公开教学资料允许检索。
+User-agent: *
+Allow: /
+Sitemap: https://conductance-lab.github.io/ai-conductance-lab-main/sitemap.xml
